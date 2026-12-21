@@ -1,0 +1,47 @@
+name: juice-shop-lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Lab task"
+        required: true
+        default: "view_basket"
+        type: choice
+        options:
+          - baseline
+          - view_basket
+
+permissions:
+  contents: read
+
+concurrency:
+  group: juice-shop-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start OWASP Juice Shop
+        run: |
+          docker pull bkimminich/juice-shop:v20.5.0
+          docker run -d --rm --name juice-shop -p 3000:3000 bkimminich/juice-shop:v20.5.0
+      - name: Run lab task
+        env:
+          LAB_TASK: ${{ inputs.task }}
+        run: python3 scripts/run_lab.py
+      - name: Upload lab artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: juice-shop-lab-${{ github.run_number }}-${{ inputs.task }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 1
+      - name: Stop OWASP Juice Shop
+        if: always()
+        run: docker stop juice-shop || true
