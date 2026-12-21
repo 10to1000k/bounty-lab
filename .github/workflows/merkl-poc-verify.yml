@@ -2,6 +2,12 @@ name: Merkl PoC Verification
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - merkl-poc-verify
+    paths:
+      - '.github/workflows/merkl-poc-verify.yml'
+      - 'merkl-poc/**'
 
 permissions:
   contents: read
