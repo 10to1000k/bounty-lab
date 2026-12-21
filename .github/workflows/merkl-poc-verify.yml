@@ -1,0 +1,54 @@
+name: Merkl PoC Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout lab
+        uses: actions/checkout@v4
+
+      - name: Checkout reviewed Merkl commit
+        uses: actions/checkout@v4
+        with:
+          repository: AngleProtocol/merkl-contracts
+          ref: 70456a34b0f99d0ee979612bdb0b1bfca958c685
+          path: merkl
+
+      - name: Add PoC test
+        run: cp merkl-poc/merkl-forced-claim-poc.t.sol merkl/test/merkl-forced-claim-poc.t.sol
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Install dependencies
+        working-directory: merkl
+        run: |
+          npm install -g yarn
+          yarn install --frozen-lockfile
+
+      - name: Run PoC twice
+        working-directory: merkl
+        run: |
+          set -o pipefail
+          forge --version
+          forge test --match-contract ForcedClaimCappedWrapperPoC -vvv | tee run1.txt
+          forge test --match-contract ForcedClaimCappedWrapperPoC -vvv | tee run2.txt
+
+      - name: Upload raw output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: merkl-poc-output
+          path: |
+            merkl/run1.txt
+            merkl/run2.txt
+          retention-days: 1
