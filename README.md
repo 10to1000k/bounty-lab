@@ -41,7 +41,8 @@ The artifact expires after 1 day.
 ## Repository Layout
 
 - `.github/workflows/lab-juice-shop.yml`: Lab workflow.
-- `scripts/run_lab.py`: Lab runner and report generator.
+- `scripts/run_lab.py`: Lab tasks and report builder.
+- `scripts/lab_lib.py`: Shared helpers for requests, browser capture, and outputs.
 - `docs/lessons/01-view-basket.md`: Lesson notes for the first flaw.
 - `artifacts/`: Temporary output on the runner. Git ignores this folder.
 
